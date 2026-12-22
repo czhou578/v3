@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   FaCube,
@@ -47,12 +48,32 @@ const links: { href: string; Icon: IconType; name: string }[] = [
   },
 ];
 
+// The year the site was built, inlined by next.config.js.
+const BUILD_YEAR = Number(process.env.NEXT_PUBLIC_BUILD_YEAR);
+
+// The exported HTML is built once and served for months. Reading the clock
+// during render makes the browser's first render disagree with that HTML as
+// soon as the year changes, which fails hydration and re-renders the whole
+// page. Both sides start from the build year instead, and the browser moves
+// to the current year after mount.
+function useCurrentYear() {
+  const [year, setYear] = useState(BUILD_YEAR);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
+  return year;
+}
+
 export default function Footer() {
+  const year = useCurrentYear();
+
   return (
     <footer className="mt-16 border-t border-white/10 bg-gray-950">
       <div className="section-container flex flex-col items-center gap-4 py-6 sm:flex-row sm:justify-between">
         <span className="text-sm text-gray-400">
-          © {new Date().getFullYear()} Colin Zhou. All Rights Reserved.
+          © {year} Colin Zhou. All Rights Reserved.
         </span>
         <ul className="flex flex-wrap justify-center gap-2 sm:gap-3">
           {links.map(({ href, Icon, name }) => (

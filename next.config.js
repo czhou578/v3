@@ -5,6 +5,11 @@ const nextConfig = {
   output: "export",
   reactStrictMode: true,
   assetPrefix: isProd ? "/v3" : "",
+  env: {
+    // Inlined at build time so the exported HTML and the first browser render
+    // agree on the footer's copyright year; see components/Footer.tsx.
+    NEXT_PUBLIC_BUILD_YEAR: String(new Date().getFullYear()),
+  },
   eslint: {
     // CI runs `npm run lint` as its own step, so the build does not repeat it.
     ignoreDuringBuilds: true,
