@@ -1,19 +1,20 @@
-import type { ImageLoaderProps } from "next/image";
 import { PREFIX } from "./prefix";
 
-// Widths produced by scripts/optimize-images.mjs. Keep the three lists in
-// sync: this one, WIDTHS in the script, and deviceSizes/imageSizes in
-// next.config.js.
-const WIDTHS = [128, 256, 400, 640, 960, 1280, 1600];
+// Widths produced by scripts/optimize-images.mjs. Keep the two lists in sync:
+// this one and WIDTHS in the script.
+export const WIDTHS = [128, 256, 400, 640, 960, 1280, 1600];
 
-// Maps any local image (a static import under /_next/static/media/ or a
-// plain /images/... path) to its pre-generated WebP variant.
-export default function imageLoader({ src, width }: ImageLoaderProps): string {
-  if (/^(https?:)?\/\//.test(src) || src.startsWith("data:")) return src;
-
+// Maps an image in public/images to the smallest of its pre-generated WebP
+// variants that is at least `width` pixels wide.
+export default function imageLoader({
+  src,
+  width,
+}: {
+  src: string;
+  width: number;
+}): string {
   const file = src.split("/").pop() ?? "";
-  // "IMG-0197.f4bbf0f2.jpg" (static import) or "nanoGPT.png" (public path)
-  const match = file.match(/^(.+?)(?:\.[a-f0-9]{8})?\.(png|jpe?g)$/i);
+  const match = file.match(/^(.+)\.(png|jpe?g)$/i);
   if (!match) return src;
 
   const name = match[1];

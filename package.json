@@ -9,57 +9,47 @@
     "images": "node scripts/optimize-images.mjs",
     "videos": "bash scripts/optimize-videos.sh",
     "icons": "node scripts/render-icons.mjs",
+    "agent-files": "node scripts/generate-agent-files.mjs",
     "predev": "npm run images && npm run agent-files",
-    "dev": "next dev",
+    "dev": "vite",
     "prebuild": "npm run images && npm run agent-files",
-    "build": "next build",
-    "start": "next start",
+    "build": "vite build && vite build --ssr && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "analyze": "npm run images && cross-env ANALYZE=true next build",
-    "preview": "npm run images && opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "npm run images && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "upload": "npm run images && opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "mcp:dev": "wrangler dev -c my-portfolio-mcp/wrangler.toml",
     "mcp:deploy": "wrangler deploy -c my-portfolio-mcp/wrangler.toml",
-    "mcp:typecheck": "tsc -p my-portfolio-mcp --noEmit",
-    "agent-files": "node scripts/generate-agent-files.mjs"
+    "mcp:typecheck": "tsc -p my-portfolio-mcp --noEmit"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19.0"
   },
   "dependencies": {
-    "next": "15.5.31",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "preact": "^11.3.0",
     "react-icons": "^5.7.0",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261211.1",
-    "@eslint/eslintrc": "^3.3.7",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@next/bundle-analyzer": "^15.5.29",
-    "@opennextjs/cloudflare": "^1.21.0",
     "@types/node": "^22.20.8",
-    "@types/react": "18.3.27",
-    "@types/react-dom": "18.3.7",
     "autoprefixer": "10.7.1",
-    "cross-env": "^7.0.3",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
     "postcss": "8.5.35",
+    "preact-render-to-string": "^6.8.4",
     "prettier": "^3.10.3",
     "tailwindcss": "3.4.19",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.3",
     "wrangler": "^4.173.1"
   },
   "overrides": {
-    "next": {
-      "postcss": "$postcss"
-    },
     "postcss-selector-parser": "7.1.6"
   }
 }

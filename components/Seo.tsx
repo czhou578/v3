@@ -1,4 +1,3 @@
-import Head from "next/head";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -7,22 +6,25 @@ import {
   SITE_URL,
 } from "@/lib/site";
 
+export type SeoProps = {
+  title?: string;
+  description?: string;
+  path?: string;
+};
+
 // Per-page title, description, canonical URL, and the Open Graph / Twitter
 // tags that give the link a preview card on LinkedIn, Slack, iMessage, etc.
+// Rendered into <head> by prerender/Document.tsx, from each page's `seo` export.
 export default function Seo({
   title = DEFAULT_TITLE,
   description = DEFAULT_DESCRIPTION,
   path = "/",
-}: {
-  title?: string;
-  description?: string;
-  path?: string;
-}) {
+}: SeoProps) {
   const url = `${SITE_URL}${path === "/" ? "/" : path}`;
   const image = `${SITE_URL}${OG_IMAGE_PATH}`;
 
   return (
-    <Head>
+    <>
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
@@ -45,6 +47,6 @@ export default function Seo({
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-    </Head>
+    </>
   );
 }

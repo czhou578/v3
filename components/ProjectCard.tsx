@@ -1,8 +1,7 @@
-import Image from "next/image";
-import type { StaticImageData } from "next/image";
 import { useEffect, useRef } from "react";
 import { FaArrowUpRightFromSquare, FaGithub } from "react-icons/fa6";
 import imageLoader from "@/lib/imageLoader";
+import Image from "./Image";
 
 // At lg the grid is two columns inside a max-w-5xl container; below that it
 // is a single column. Card padding is 16px below sm and 24px above.

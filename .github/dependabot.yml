@@ -30,7 +30,8 @@ updates:
     ignore:
       # Major versions are deliberate upgrades, not routine maintenance:
       # Tailwind 4 moved its PostCSS plugin and broke the build when it landed
-      # unreviewed (#87); Next 16 and React 19 need their own migration work.
+      # unreviewed (#87); a new Vite or Preact major can change the build
+      # output or how pages hydrate, which the CI checks do not test.
       # Delete this block, or narrow it to specific packages, to let them in.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

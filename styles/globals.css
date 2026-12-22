@@ -1,3 +1,5 @@
+@import "./fonts.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,6 +15,8 @@
 
 html {
   background-color: rgb(var(--background-rgb));
+  /* Must come after @tailwind base, which sets a system font on html. */
+  font-family: Inter, "Inter Fallback";
 }
 
 @media (prefers-reduced-motion: no-preference) {

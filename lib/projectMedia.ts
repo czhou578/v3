@@ -1,4 +1,3 @@
-import type { StaticImageData } from "next/image";
 import nanoGPT from "../public/images/nanoGPT.png";
 import Sapp from "../public/images/Sapp.png";
 import PE1 from "../public/images/PE1.png";
@@ -8,7 +7,7 @@ import imgclassifyPoster from "../public/images/imgclassify-poster.jpg";
 import hermesStockBot from "../public/images/hermes-stock-bot.png";
 import pruneMoeKit from "../public/images/prune-moe-kit.png";
 
-// Static imports give next/image the real width and height of each file.
+// Static imports give <Image> the real width and height of each file.
 // data/projects.json refers to these by key; adding a project image means
 // adding one import and one entry here.
 const MEDIA: Record<string, StaticImageData> = {

@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-// Keep in sync with lib/imageLoader.ts and next.config.js image sizes.
+// Keep in sync with WIDTHS in lib/imageLoader.ts.
 const WIDTHS = [128, 256, 400, 640, 960, 1280, 1600];
 const SRC_DIR = path.resolve("public/images");
 const OUT_DIR = path.join(SRC_DIR, "opt");

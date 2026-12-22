@@ -1,5 +1,4 @@
-import Seo from "@/components/Seo";
-import Image from "next/image";
+import Image from "@/components/Image";
 import HeaderBar from "@/components/HeaderBar";
 import Introduction from "@/components/Introduction";
 import Education from "@/components/Education";
@@ -9,11 +8,12 @@ import Classwork from "@/components/Classwork";
 import Hobbies from "@/components/Hobbies";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
+import type { SeoProps } from "@/components/Seo";
 import { withPrefix } from "@/lib/prefix";
 import { featuredProjects, projectLiveUrl } from "@/lib/projects";
 import projectMedia from "@/lib/projectMedia";
 
-import ProfileImg from "../public/images/IMG-0197.jpg";
+import ProfileImg from "../public/images/IMG-0197.jpg?blur";
 import UIUCLogo from "../public/images/UIUC-Logo.jpg";
 import BCLogo from "../public/images/BellevueCollegeLogo.png";
 import CHSLogo from "../public/images/CupertinoHighLogo.jpg";
@@ -167,10 +167,11 @@ const AGENT_FILES = [
   },
 ];
 
+export const seo: SeoProps = {};
+
 export default function Home() {
   return (
     <>
-      <Seo />
       <HeaderBar />
       <main>
         <section
