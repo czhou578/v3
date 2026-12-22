@@ -28,6 +28,52 @@
 
 ---
 
+## Addendum 2026-12-21: migration from Next.js to Vite and Preact
+
+The site is now built with Vite and Preact instead of Next.js. The original text of this audit, including the remediation table above, is left as written; this section says which parts of it are stale as of this addendum. It covers the repository's working tree only. The live site, the live worker and the GitHub settings were not re-checked.
+
+**Where things moved**
+
+| The audit says                               | Now                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `pages/_document.tsx`                        | `prerender/Document.tsx`                                                          |
+| `next.config.js`                             | Removed; the build is configured in `vite.config.mjs` and `scripts/prerender.mjs` |
+| `_next/static/`                              | `assets/`                                                                         |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN`                | `CF_BEACON_TOKEN`, read by `scripts/prerender.mjs`                                |
+| Root `wrangler.jsonc`, `open-next.config.ts` | Removed, so the "Unused" row in section 2 is stale                                |
+| Next.js 15.5.27, React 18.2.0                | Vite 8, Preact 11 (through its React-compatible API)                              |
+
+**What it means for each finding**
+
+| ID        | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1        | Unchanged: read-only token, `persist-credentials: false` and `--ignore-scripts` in the build job; no npm code in the `deploy` job. The list of packages with install scripts is stale: it is now `esbuild`, `workerd` and `fsevents`.                                                                                                                                                                                                                                                  |
+| F2, F3    | Not affected. The `deploy-mcp` job and the worker source did not change.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| F4        | Still fixed, in the new file. All three built pages carry the CSP before any script, stylesheet or preload, `script-src` still has no `'unsafe-inline'`, and the pages contain no inline JavaScript. This was checked in the built HTML; the headless Chrome test in the table above was not repeated for this addendum. The remark that static export needs `'unsafe-inline'` for Next's hydration script is stale. The long-cache rule in `public/_headers` now targets `/assets/*`. |
+| F5        | Not affected. Every action is still pinned to a full commit SHA.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| F6        | Not affected.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| F7        | The counts and packages are stale; see below.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| F8        | Not affected. The published PDF still contains no phone number.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| F9        | Still fixed: `prerender/Document.tsx` escapes every `<` in the JSON-LD. The same file has a second `dangerouslySetInnerHTML`, for the page body. Its input is the HTML that Preact rendered at build time from this repository's own content.                                                                                                                                                                                                                                          |
+| F10       | Not affected.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| F11       | Unchanged: the YouTube thumbnail is self-hosted, the beacon is covered by the CSP, and stray quotes are stripped from its token (now in `scripts/prerender.mjs`). The shared `github.io` origin remains.                                                                                                                                                                                                                                                                               |
+| Systemic  | Not affected.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Hardening | The lockfile check and the runtime audit still run in CI and pass. CI also type-checks the site as its own step, because the Vite build does not.                                                                                                                                                                                                                                                                                                                                      |
+
+**F7 today**
+
+`npm audit --omit=dev` reports 0 vulnerabilities. `npm audit` reports 3, all in development dependencies and all with a fixed release available:
+
+| Severity | Package                              | Comes from                                           |
+| -------- | ------------------------------------ | ---------------------------------------------------- |
+| High     | `body-parser` (GHSA-27r3-jxmh-p828)  | `@modelcontextprotocol/sdk` via `express`            |
+| Moderate | `ip-address` (GHSA-rxp7-6hxx-x8q5)   | `@modelcontextprotocol/sdk` via `express-rate-limit` |
+| Moderate | `semver` 6.3.1 (GHSA-rfgr-cjwv-66j6) | `eslint-plugin-react`                                |
+
+The worker bundle contains neither `body-parser` nor `ip-address`. The lockfile from before the migration reports 8 today (2 high, 6 moderate), including these 3; the other 5 went away with the packages that were removed. The 7 `braces` advisories are no longer reported for either lockfile. The migration did not cause that, since both install the same `braces` 3.0.3 through Tailwind.
+
+---
+
 ## 1. Executive summary
 
 This is a static Next.js portfolio on GitHub Pages plus a small public Cloudflare Worker exposing three read-only MCP tools. There is no authentication, no database, no user data, and no secret in the repository or its history. The application attack surface is small.

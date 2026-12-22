@@ -1,12 +1,16 @@
-import Seo from "@/components/Seo";
+import type { SeoProps } from "@/components/Seo";
 import HeaderBar from "@/components/HeaderBar";
 import Footer from "@/components/Footer";
 import { withPrefix } from "@/lib/prefix";
 
+export const seo: SeoProps = {
+  title: "Page not found | Colin Zhou",
+  path: "/404",
+};
+
 export default function NotFound() {
   return (
     <>
-      <Seo title="Page not found | Colin Zhou" path="/404" />
       <HeaderBar />
       <main className="section-container flex min-h-[60vh] flex-col items-center justify-center py-16 text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-indigo-300">

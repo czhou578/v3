@@ -1,7 +1,6 @@
-import Image from "next/image";
-import type { StaticImageData } from "next/image";
 import { useState } from "react";
 import { FaPlay } from "react-icons/fa6";
+import Image from "./Image";
 
 // Shows a static thumbnail and only loads the YouTube player, and its
 // several hundred kilobytes of script, when the viewer presses play. The

@@ -44,15 +44,17 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
-      # Native tools (esbuild, sharp, workerd) ship prebuilt binaries as
-      # optional dependencies, so no install script is needed.
+      # Native tools (rolldown, lightningcss, esbuild, sharp, workerd) ship
+      # prebuilt binaries as optional dependencies, so no install script is
+      # needed.
       - run: npm ci --ignore-scripts
       # Every package must come from the public npm registry with a hash.
       - name: Check lockfile sources
         run: node scripts/check-lockfile.mjs
       # Fails on high or critical advisories in what ships (the site's runtime
-      # dependencies). Build tools are left out: their remaining advisories
-      # have no fixed release yet; see SECURITY_AUDIT.md, F7.
+      # dependencies). Build tools are left out so that an advisory in one of
+      # them, which never reaches a visitor, cannot block a deploy; see
+      # SECURITY_AUDIT.md, F7 and its 2026-12-21 addendum.
       - name: Audit runtime dependencies
         run: npm audit --audit-level=high --omit=dev
       # The MCP server reads public/projects.json from main, so fail fast if
@@ -60,6 +62,10 @@ jobs:
       - run: node scripts/generate-agent-files.mjs --check
       - name: Lint
         run: npm run lint
+      # Vite strips types without checking them, so a type error would not
+      # fail the build.
+      - name: Typecheck site
+        run: npm run typecheck
       # The MCP worker has its own tsconfig (Workers runtime types, no DOM) and
       # is excluded from the site's, so it needs its own check.
       - name: Typecheck MCP worker
@@ -69,15 +75,17 @@ jobs:
       - run: npm run build --if-present
         env:
           # Repository variable; analytics are skipped when it is unset.
-          NEXT_PUBLIC_CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
       - name: Upload site
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: out
-          # out/.nojekyll must survive: without it GitHub Pages runs Jekyll,
-          # which drops the _next directory and breaks the site.
+          # out/.nojekyll must survive: without it GitHub Pages runs Jekyll
+          # over the site, which renders resume.md and faq.md as extra HTML
+          # pages and drops any file whose name starts with an underscore. No
+          # page needs such a file today, but bundlers do generate them.
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1

@@ -1,9 +1,9 @@
-import Image from "next/image";
 import igProfile from "../public/images/ig-profile.jpg";
 import tiktokProfile from "../public/images/tiktok-profile.jpg";
 import jigsawPuzzle from "../public/images/jigsaw-puzzle.jpg";
 import jigsawPuzzle2 from "../public/images/jigsaw-puzzle-2.jpg";
 import cubeVideoPoster from "../public/images/rubiks-cube-video.jpg";
+import Image from "./Image";
 import YouTubeFacade from "./YouTubeFacade";
 
 // Two columns inside a max-w-5xl container from md up, one column below.

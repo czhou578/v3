@@ -1,22 +1,15 @@
-import { Html, Head, Main, NextScript } from "next/document";
+import Seo from "@/components/Seo";
+import type { SeoProps } from "@/components/Seo";
+import type { ImagePreload } from "@/lib/imagePreloads";
 import { withPrefix } from "@/lib/prefix";
-
-// Cloudflare Web Analytics: cookie-free page-view counts. The beacon is only
-// emitted when a site token is present at build time, so local builds and
-// forks without one send nothing. See .env.example. Quotes are stripped in
-// case the repository variable was saved with them.
-const CF_BEACON_TOKEN = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN?.trim().replace(
-  /^["']+|["']+$/g,
-  ""
-);
 
 // Content Security Policy. GitHub Pages cannot send response headers, so it
 // is delivered as a meta tag, which supports everything here except
-// frame-ancestors. The static export contains no inline JavaScript (the two
-// inline scripts are JSON data, which CSP does not block), so scripts are
+// frame-ancestors. The built HTML contains no inline JavaScript (the one
+// inline script is JSON data, which CSP does not block), so scripts are
 // limited to this site and the analytics beacon. Inline styles stay allowed
-// for next/image placeholders and the global font rule in _app.tsx.
-// Development is excluded because Next's dev server relies on eval.
+// for the style attributes in components/Image.tsx. Development is not covered
+// because it does not use this file.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' https://static.cloudflareinsights.com",
@@ -31,7 +24,6 @@ const CSP = [
   "form-action 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
-const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 // Structured data for search engines, describing the site's owner.
 const PERSON_LD = {
@@ -120,21 +112,60 @@ const PERSON_LD = {
 const jsonForScriptTag = (value: unknown) =>
   JSON.stringify(value).replace(/</g, "\\u003c");
 
-export default function Document() {
+/** Site-absolute URLs of the built files a page needs. */
+export type PageAssets = {
+  /** The page's own script. */
+  script: string;
+  /** Scripts that one imports, preloaded so they are not found one by one. */
+  imports: string[];
+  stylesheet: string;
+  font: string;
+};
+
+// The whole HTML file for one page. Rendered at build time only, by
+// prerender/entry.tsx; none of this is sent to the browser as JavaScript.
+export default function Document({
+  seo,
+  body,
+  assets,
+  imagePreloads,
+  beaconToken,
+}: {
+  seo: SeoProps;
+  body: string;
+  assets: PageAssets;
+  imagePreloads: ImagePreload[];
+  /** Cloudflare Web Analytics site token; no beacon without one. */
+  beaconToken?: string;
+}) {
   return (
-    <Html lang="en">
-      <Head>
-        {/* Before every script and stylesheet: the policy only governs what
-            is loaded after it. */}
-        {IS_PRODUCTION ? (
-          <meta httpEquiv="Content-Security-Policy" content={CSP} />
-        ) : null}
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        {/* Before every script, stylesheet and preload: the policy only
+            governs what is loaded after it. */}
+        <meta httpEquiv="Content-Security-Policy" content={CSP} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        {CF_BEACON_TOKEN ? (
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Seo {...seo} />
+        {imagePreloads.map(({ srcSet, sizes, fetchPriority }) => (
+          // No href: a browser without imagesrcset support would preload a
+          // file that it then does not use.
+          <link
+            key={srcSet}
+            rel="preload"
+            as="image"
+            imageSrcSet={srcSet}
+            fetchPriority={fetchPriority}
+            // Spread because Preact's types lack this attribute.
+            {...{ imagesizes: sizes }}
+          />
+        ))}
+        {beaconToken ? (
           <script
             defer
             src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({ token: CF_BEACON_TOKEN })}
+            data-cf-beacon={JSON.stringify({ token: beaconToken })}
           />
         ) : null}
         {/* The site is served under a path prefix, so the icon must be linked
@@ -160,11 +191,24 @@ export default function Document() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonForScriptTag(PERSON_LD) }}
         />
-      </Head>
+        {/* Fonts are always fetched in CORS mode, so without crossOrigin the
+            preloaded copy would not be reused. */}
+        <link
+          rel="preload"
+          href={assets.font}
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={assets.stylesheet} />
+        {assets.imports.map((href) => (
+          <link key={href} rel="modulepreload" href={href} />
+        ))}
+        <script type="module" src={assets.script} />
+      </head>
       <body>
-        <Main />
-        <NextScript />
+        <div id="root" dangerouslySetInnerHTML={{ __html: body }} />
       </body>
-    </Html>
+    </html>
   );
 }

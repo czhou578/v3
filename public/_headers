@@ -1,10 +1,16 @@
-# Response headers for Cloudflare static-asset hosting (the opennextjs-cloudflare
-# scripts in package.json). GitHub Pages, where the site is published today,
-# ignores this file and cannot send custom headers; there the Content Security
-# Policy is delivered as a meta tag from pages/_document.tsx instead.
+# Response headers for a host that reads this file, such as Cloudflare static
+# assets. GitHub Pages, where the site is published today, ignores it and cannot
+# send custom headers; the Content Security Policy is therefore a meta tag, from
+# prerender/Document.tsx.
 # https://developers.cloudflare.com/workers/static-assets/headers
-# https://opennext.js.org/cloudflare/caching#static-assets-caching
-/_next/static/*
+#
+# Paths are relative to a site served from the domain root. The build links to
+# everything under /v3/ (`base` in vite.config.mjs, BASE in
+# scripts/prerender.mjs), so when moving to such a host either change both to /
+# or add /v3 to the paths below.
+
+# Everything Vite writes to assets/ has a content hash in its name.
+/assets/*
   Cache-Control: public,max-age=31536000,immutable
 
 # Generated image variants and encoded videos are not content-hashed, so they

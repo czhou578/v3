@@ -1,11 +1,8 @@
 # Build output and caches
 node_modules
-.next
 out
-.open-next
 .wrangler
 *.tsbuildinfo
-next-env.d.ts
 
 # Generated files: their exact bytes are checked by other tools
 package-lock.json

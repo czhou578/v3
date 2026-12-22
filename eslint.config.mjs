@@ -1,28 +1,33 @@
-// ESLint 9 flat config. eslint-config-next 15 still ships the legacy
-// "extends" format, so FlatCompat translates it. Run with `npm run lint`.
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { FlatCompat } from "@eslint/eslintrc";
+// ESLint 9 flat config. Run with `npm run lint`.
+import { defineConfig, globalIgnores } from "eslint/config";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
+import tseslint from "typescript-eslint";
 
-const compat = new FlatCompat({
-  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
-});
-
-const config = [
+export default defineConfig([
+  globalIgnores(["out/", "**/.wrangler/", "public/", "media-src/"]),
   {
-    ignores: [
-      "node_modules/**",
-      ".next/**",
-      "out/**",
-      ".open-next/**",
-      ".wrangler/**",
-      "my-portfolio-mcp/.wrangler/**",
-      "public/**",
-      "media-src/**",
-      "next-env.d.ts",
+    files: ["**/*.{js,mjs,ts,tsx}"],
+    extends: [
+      react.configs.flat.recommended,
+      // The automatic JSX runtime does not need React in scope.
+      react.configs.flat["jsx-runtime"],
+      jsxA11y.flatConfigs.recommended,
+      reactHooks.configs["recommended-latest"],
     ],
+    // The API level preact/compat implements. React itself is not a dependency,
+    // so the plugin cannot detect it.
+    settings: {
+      react: { version: "18.3" },
+      // Check components/Image.tsx like the <img> it renders.
+      "jsx-a11y": { components: { Image: "img" } },
+    },
   },
-  ...compat.extends("next/core-web-vitals"),
-];
-
-export default config;
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [tseslint.configs.recommended],
+    // TypeScript already checks props.
+    rules: { "react/prop-types": "off" },
+  },
+]);

@@ -1,6 +1,5 @@
-import Image from "next/image";
-import type { StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import Image from "./Image";
 
 // One entry in the education timeline. Render inside an <ol>.
 export default function Education({

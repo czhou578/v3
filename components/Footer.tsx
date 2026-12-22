@@ -48,16 +48,13 @@ const links: { href: string; Icon: IconType; name: string }[] = [
   },
 ];
 
-// The year the site was built, inlined by next.config.js.
-const BUILD_YEAR = Number(process.env.NEXT_PUBLIC_BUILD_YEAR);
-
-// The exported HTML is built once and served for months. Reading the clock
+// The prerendered HTML is built once and served for months. Reading the clock
 // during render makes the browser's first render disagree with that HTML as
 // soon as the year changes, which fails hydration and re-renders the whole
 // page. Both sides start from the build year instead, and the browser moves
 // to the current year after mount.
 function useCurrentYear() {
-  const [year, setYear] = useState(BUILD_YEAR);
+  const [year, setYear] = useState(__BUILD_YEAR__);
 
   useEffect(() => {
     setYear(new Date().getFullYear());
